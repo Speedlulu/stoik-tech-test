@@ -17,9 +17,11 @@ class SlugToUrl:
         self.alphabet = string.ascii_letters + string.digits
         self.slug_length = slug_length
         self.base = len(self.alphabet)
-        self._possibilities: int = self.base**self.slug_length
+        self._possibilities: int = self.base ** (self.slug_length - 1)
         self.digest_size = (self._possibilities.bit_length() + 7) // 8
-        self._alphabet_map = {char: index for index, char in enumerate(alphabet)}
+        self._alphabet_map = {
+            char: index for index, char in enumerate(alphabet)
+        }
 
     def _int_to_base(self, number: int) -> Iterator[int]:
         if not number:

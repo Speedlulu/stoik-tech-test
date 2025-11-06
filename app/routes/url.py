@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
-from werkzeug.exceptions import NotFound
+from werkzeug.exceptions import BadRequest, NotFound
 
+from ..config.settings import get_settings
 from ..domain.url import get_url_service
 from ..db import get_connection
 from ..schemas.url import UrlInputSchema
@@ -29,6 +30,10 @@ def create_short_url():
 
 @blueprint.get("/<slug>")
 def get_long_url(slug: str):
+    slug_length = get_settings().SLUG_LENGTH
+    if len(slug) != slug_length:
+        raise BadRequest(f"Slug should be {slug_length} characters long")
+
     connection = get_connection()
     url_service = get_url_service()
 
