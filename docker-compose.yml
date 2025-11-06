@@ -24,7 +24,6 @@ services:
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=postgres
       - PGUSER=postgres
     networks:
@@ -37,6 +36,22 @@ services:
       timeout: 60s
       retries: 10
       start_period: 3s
+
+  init-db:
+    image: postgres:18@sha256:a6561a48c57f841ff807e429c41f72aefd5766156d9dec66fd7317f4dc4d3b3f
+    environment:
+      - PGHOST=db
+      - PGUSER=postgres
+    networks:
+      - network-db
+    profiles:
+      - setup
+    volumes:
+      - "./sql/:/sql/"
+    command: ["psql", "-f", "/sql/url.sql"]
+    depends_on:
+      db:
+        condition: service_healthy
 
 networks:
   network-db:
